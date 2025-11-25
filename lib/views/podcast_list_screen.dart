@@ -7,6 +7,7 @@ import '../models/podcast.dart';
 import '../providers/auth_provider.dart';
 import '../providers/podcast_provider.dart';
 import '../constants/app_images.dart';
+import '../widgets/header.dart';
 import 'podcast_details_screen.dart';
 import 'profile_screen.dart';
 
@@ -37,8 +38,10 @@ class _PodcastListScreenState extends State<PodcastListScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-            _buildHeader(),
+            buildHeader(context),
+            24.verticalSpace,
             _buildSearchBar(),
+            Divider(endIndent: 20, indent: 20, thickness: 0.4,),
             _buildSortFilter(),
             Expanded(child: _buildPodcastGrid()),
           ],
@@ -47,51 +50,6 @@ class _PodcastListScreenState extends State<PodcastListScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Image.asset(AppImages.logo, height: 40),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.overlayBannerDark,
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: Colors.grey[800],
-                  child: IconButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => ProfileScreen()),
-                      );
-                    },
-                    icon: ClipOval(
-                child: Image.asset(
-                  AppImages.profilePlaceholder,
-                  width: 24,
-                  height: 24,
-                  fit: BoxFit.cover,
-                ),
-              ),
-                  ),
-                ),
-                SizedBox(width: 8),
-                Icon(Icons.notifications, color: Colors.white),
-                SizedBox(width: 8),
-                Icon(Icons.search, color: Colors.white),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildSearchBar() {
     return Padding(
@@ -125,7 +83,7 @@ class _PodcastListScreenState extends State<PodcastListScreen> {
                 onTap: () => podcastProvider.toggleSortOrder(),
                 child: Row(
                   children: [
-                    Icon(Icons.sort, color: Colors.white, size: 20),
+                    Image.asset(AppImages.filter, color: Colors.white, width: 20, height: 20,),
                     SizedBox(width: 8),
                     Text(
                       'Sort by: ${podcastProvider.sortOrder == SortOrder.ascending ? 'Ascending' : 'Descending'}',
@@ -154,11 +112,11 @@ class _PodcastListScreenState extends State<PodcastListScreen> {
             Expanded(
               child: GridView.builder(
                 padding: EdgeInsets.symmetric(horizontal: 16),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  childAspectRatio: 0.75,
+                  childAspectRatio: 0.72,
                   crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
+                  mainAxisSpacing: 13,
                 ),
                 itemCount: podcastProvider.podcasts.length,
                 itemBuilder: (context, index) {
@@ -169,9 +127,9 @@ class _PodcastListScreenState extends State<PodcastListScreen> {
             ),
             if (podcastProvider.hasMore)
               Padding(
-                padding: EdgeInsets.all(16),
+                padding: EdgeInsets.all(8),
                 child: SizedBox(
-                  width: double.infinity,
+                  width: 200,
                   child: ElevatedButton(
                     onPressed: podcastProvider.isLoading ? null : _loadMore,
                     style: ElevatedButton.styleFrom(
@@ -254,7 +212,7 @@ class _PodcastListScreenState extends State<PodcastListScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 4),
+                    4.verticalSpace,
                     Text(
                       'By: ${podcast.author}',maxLines: 1,overflow: TextOverflow.fade,
                       style: TextStyle(color: Colors.grey, fontSize: 12),
@@ -268,13 +226,29 @@ class _PodcastListScreenState extends State<PodcastListScreen> {
                             color: Colors.grey[700],
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Text(
-                            'Follow',
-                            style: TextStyle(color: Colors.white, fontSize: 12),
+                          child: true ?Row(
+                            children: [
+                              Icon(Icons.add_circle, color: AppColors.whiteGray,),
+                              8.horizontalSpace,
+                              Text(
+                                'Follow',
+                                style: TextStyle(color: Colors.white, fontSize: 12),
+                              ),
+                            ],
+                          )
+                            : Row(
+                            children: [
+                              Image.asset(AppImages.followingStar),
+                              Text(
+                                'Following',
+                                style: TextStyle(color: AppColors.primaryGreen, fontSize: 12),
+                              ),
+                            ],
                           ),
                         ),
                         Spacer(),
-                        Icon(Icons.share, color: Colors.grey, size: 20),
+                        Image.asset(AppImages.share, height: 30, width: 30,),
+
                       ],
                     ),
                   ],

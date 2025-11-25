@@ -1,24 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+import '../constants/app_colors.dart';
 import '../providers/auth_provider.dart';
 import '../providers/episode_provider.dart';
 import '../models/podcast.dart';
 import '../models/episode.dart';
 import '../constants/app_images.dart';
+import '../widgets/header.dart';
+import 'episode_details_screen.dart';
 import 'podcast_player_screen.dart';
 import 'profile_screen.dart';
 
 class PodcastDetailsScreen extends StatefulWidget {
   final Podcast podcast;
 
-  const PodcastDetailsScreen({Key? key, required this.podcast}) : super(key: key);
+  const PodcastDetailsScreen({Key? key, required this.podcast})
+      : super(key: key);
 
   @override
   _PodcastDetailsScreenState createState() => _PodcastDetailsScreenState();
 }
 
 class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
+  bool _isExpanded = false;
+
   @override
   void initState() {
     super.initState();
@@ -34,18 +42,30 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFF0A0E1A),
+      backgroundColor: const Color(0xFF0A0E1A),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
+              buildHeader(context),
               _buildPodcastInfo(),
               _buildActionButtons(),
+              const Divider(
+                endIndent: 20,
+                indent: 20,
+                thickness: 0.4,
+              ),
               _buildAboutSection(),
+              const Divider(
+                endIndent: 20,
+                indent: 20,
+                thickness: 0.4,
+              ),
               _buildSortFilter(),
               _buildEpisodesList(),
+              const Divider(endIndent: 20, indent: 20, thickness: 0.4,),
+
               _buildSeeRelatedPodcasts(),
             ],
           ),
@@ -54,40 +74,7 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Padding(
-      padding: EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Image.asset(AppImages.logo, height: 40),
-          Spacer(),
-          CircleAvatar(
-            backgroundColor: Colors.grey[800],
-            child: IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => ProfileScreen()),
-                );
-              },
-              icon: ClipOval(
-                child: Image.asset(
-                  AppImages.profilePlaceholder,
-                  width: 24,
-                  height: 24,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-          ),
-          SizedBox(width: 8),
-          Icon(Icons.notifications, color: Colors.white),
-          SizedBox(width: 8),
-          Icon(Icons.search, color: Colors.white),
-        ],
-      ),
-    );
-  }
+
 
   Widget _buildPodcastInfo() {
     return Consumer<EpisodeProvider>(
@@ -95,59 +82,53 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
         if (episodeProvider.isLoading && episodeProvider.episodes.isEmpty) {
           return _buildPodcastInfoShimmer();
         }
-        
+
         return Padding(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.arrow_back, color: Colors.white),
-                  ),
-                  Text('Go back', style: TextStyle(color: Colors.white)),
-                ],
-              ),
-              SizedBox(height: 16),
+              GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Image.asset(AppImages.back, width: 94, height: 32)),
+              const SizedBox(height: 16),
               Text(
                 widget.podcast.title ?? 'Unknown Podcast',
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              SizedBox(height: 8),
+              8.verticalSpace,
               Row(
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.grey[700],
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Entertainment',
                       style: TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.grey[700],
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       widget.podcast.categoryName ?? 'Art & Culture',
-                      style: TextStyle(color: Colors.white, fontSize: 12),
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Container(
                 height: 200,
                 decoration: BoxDecoration(
@@ -174,7 +155,8 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
                               widget.podcast.pictureUrl!,
                               fit: BoxFit.cover,
                               width: double.infinity,
-                              loadingBuilder: (context, child, loadingProgress) {
+                              loadingBuilder:
+                                  (context, child, loadingProgress) {
                                 if (loadingProgress == null) return child;
                                 return _buildImageShimmer();
                               },
@@ -194,11 +176,11 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
 
   Widget _buildActionButtons() {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.green,
               borderRadius: BorderRadius.circular(20),
@@ -206,16 +188,20 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.check, color: Colors.white, size: 16),
-                SizedBox(width: 4),
-                Text('Following', style: TextStyle(color: Colors.white, fontSize: 12)),
+                Image.asset(AppImages.followingStar, width: 14, height: 14),
+                const SizedBox(width: 4),
+                const Text('Following',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700)),
               ],
             ),
           ),
-          SizedBox(width: 12),
-          Icon(Icons.share, color: Colors.white),
-          SizedBox(width: 12),
-          Icon(Icons.person_add, color: Colors.white),
+          12.horizontalSpace,
+          Image.asset(AppImages.share, width: 30, height: 40),
+          12.horizontalSpace,
+          Image.asset(AppImages.roundAlarm, width: 30, height: 40),
         ],
       ),
     );
@@ -223,11 +209,11 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
 
   Widget _buildAboutSection() {
     return Padding(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const Text(
             'ABOUT PODCAST',
             style: TextStyle(
               color: Colors.grey,
@@ -236,31 +222,40 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
               letterSpacing: 1,
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Consumer<EpisodeProvider>(
             builder: (context, episodeProvider, child) {
               return Text(
-                '${episodeProvider.episodes.length} Episodes • 5 Subscribers',
-                style: TextStyle(color: Colors.white, fontSize: 14),
+                '${episodeProvider.episodes.length} Episodes • ${widget.podcast.subscriberCount} Subscribers',
+                style: const TextStyle(color: Colors.white, fontSize: 14),
               );
             },
           ),
-          SizedBox(height: 8),
-          Text(
-            widget.podcast.description ?? 'No description available',
-            style: TextStyle(
-              color: Colors.grey[300],
-              fontSize: 14,
-              height: 1.5,
+          const SizedBox(height: 8),
+          RichText(
+            text: TextSpan(
+              text: widget.podcast.description ?? 'No description available',
+              style: TextStyle(
+                color: Colors.grey[300],
+                fontSize: 14,
+                height: 1.5,
+              ),
             ),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
+            maxLines: _isExpanded ? null : 3,
+            overflow:
+                _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
           ),
-          TextButton(
-            onPressed: () {},
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _isExpanded = !_isExpanded;
+              });
+            },
             child: Text(
-              'Show more',
-              style: TextStyle(color: Colors.white),
+              _isExpanded ? 'Show less' : 'Show more',
+              style: const TextStyle(
+                color: Colors.white,
+              ),
             ),
           ),
         ],
@@ -270,18 +265,19 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
 
   Widget _buildSortFilter() {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          Icon(Icons.sort, color: Colors.white, size: 20),
-          SizedBox(width: 8),
-          Text('Sort by: Newest', style: TextStyle(color: Colors.white)),
-          Icon(Icons.keyboard_arrow_down, color: Colors.white),
-          Spacer(),
-          Icon(Icons.filter_list, color: Colors.white, size: 20),
-          SizedBox(width: 8),
-          Text('Filter: All episodes', style: TextStyle(color: Colors.white)),
-          Icon(Icons.keyboard_arrow_down, color: Colors.white),
+          Image.asset(AppImages.filter, color: Colors.white, width: 20, height: 20,),
+          const SizedBox(width: 8),
+          const Text('Sort by: Newest', style: TextStyle(color: Colors.white)),
+          const Icon(Icons.keyboard_arrow_down, color: Colors.white),
+          const Spacer(),
+          Image.asset(AppImages.filter, color: Colors.white, width: 20, height: 20,),
+
+          const SizedBox(width: 8),
+          const Text('Filter: All episodes', style: TextStyle(color: Colors.white)),
+          const Icon(Icons.keyboard_arrow_down, color: Colors.white),
         ],
       ),
     );
@@ -298,8 +294,8 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
           children: [
             ListView.builder(
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.all(16),
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
               itemCount: episodeProvider.episodes.length,
               itemBuilder: (context, index) {
                 final episode = episodeProvider.episodes[index];
@@ -308,22 +304,23 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
             ),
             if (episodeProvider.hasMore)
               Padding(
-                padding: EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
                 child: SizedBox(
-                  width: double.infinity,
+                  width: 200,
                   child: ElevatedButton(
                     onPressed: episodeProvider.isLoading ? null : _loadMore,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.grey[700],
                       foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
                       ),
                     ),
                     child: episodeProvider.isLoading
-                        ? CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-                        : Text('Show more'),
+                        ? const CircularProgressIndicator(
+                            color: Colors.white, strokeWidth: 2)
+                        : const Text('Show more'),
                   ),
                 ),
               ),
@@ -335,7 +332,7 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
 
   Widget _buildEpisodeCard(Episode episode) {
     return Container(
-      margin: EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 16),
       child: Row(
         children: [
           Container(
@@ -344,7 +341,7 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
               image: DecorationImage(
-                image: NetworkImage(episode.thumbnail),
+                image: NetworkImage(episode.coverPictureUrl ??episode.thumbnail),
                 fit: BoxFit.cover,
                 onError: (error, stackTrace) {},
               ),
@@ -363,47 +360,63 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
                   );
                 },
                 child: Container(
-                  padding: EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.green,
+                    color: Colors.green.withOpacity(0.5),
+                    border: Border.all(color: Colors.white, width: 2),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.play_arrow, color: Colors.white, size: 20),
+                  child: const Icon(Icons.play_arrow, color: Colors.white, size: 20),
                 ),
               ),
             ),
           ),
-          SizedBox(width: 12),
+         12.horizontalSpace,
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '20 June, 23 • ${episode.formattedDuration}',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  episode.title ?? 'Unknown Episode',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => EpisodeDetailsScreen(
+                      podcast: widget.podcast,
+                      episode: episode,
+                    ),
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                SizedBox(height: 4),
-                Text(
-                  episode.description ?? 'No description',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                );
+              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+
+                  const SizedBox(height: 4),
+                  Text(
+                    episode.title ?? 'Unknown Episode',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    episode.description ?? 'No description',
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  4.verticalSpace,
+                  Text(
+                    '${DateFormat('d MMMM, yy').format(DateTime.parse(episode.updatedAt ?? DateTime.now.toString()))} • ${episode.formattedDuration}',
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  ),
+                ],
+              ),
             ),
           ),
-          Icon(Icons.more_vert, color: Colors.grey),
+          const Icon(Icons.more_vert, color: Colors.grey),
         ],
       ),
     );
@@ -412,15 +425,15 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
   Widget _buildShimmerList() {
     return ListView.builder(
       shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.all(16),
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(16),
       itemCount: 5,
       itemBuilder: (context, index) {
         return Shimmer.fromColors(
           baseColor: Colors.grey[800]!,
           highlightColor: Colors.grey[600]!,
           child: Container(
-            margin: EdgeInsets.only(bottom: 16),
+            margin: const EdgeInsets.only(bottom: 16),
             child: Row(
               children: [
                 Container(
@@ -431,7 +444,7 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -441,12 +454,12 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
                         width: 100,
                         color: Colors.grey[800],
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Container(
                         height: 16,
                         color: Colors.grey[800],
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Container(
                         height: 12,
                         width: 200,
@@ -465,19 +478,19 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
 
   Widget _buildSeeRelatedPodcasts() {
     return Padding(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Center(
         child: TextButton(
           onPressed: () {},
-          child: Row(
+          child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'See related podcasts',
-                style: TextStyle(color: Colors.green, fontSize: 16),
+                style: TextStyle(color: AppColors.lightGreen, fontSize: 16),
               ),
               SizedBox(width: 8),
-              Icon(Icons.arrow_forward, color: Colors.green),
+              Icon(Icons.arrow_forward, color: AppColors.lightGreen),
             ],
           ),
         ),
@@ -518,20 +531,14 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
 
   Widget _buildPodcastInfoShimmer() {
     return Padding(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: Icon(Icons.arrow_back, color: Colors.white),
-              ),
-              Text('Go back', style: TextStyle(color: Colors.white)),
-            ],
-          ),
-          SizedBox(height: 16),
+          GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Image.asset(AppImages.back, width: 94, height: 32)),
+          const SizedBox(height: 16),
           Shimmer.fromColors(
             baseColor: Colors.grey[800]!,
             highlightColor: Colors.grey[600]!,
@@ -543,7 +550,7 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
                   width: 250,
                   color: Colors.grey[800],
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Container(
@@ -554,7 +561,7 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Container(
                       height: 24,
                       width: 100,
@@ -565,7 +572,7 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
                     ),
                   ],
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Container(
                   height: 200,
                   decoration: BoxDecoration(
@@ -585,7 +592,8 @@ class _PodcastDetailsScreenState extends State<PodcastDetailsScreen> {
     final auth = Provider.of<AuthProvider>(context, listen: false);
     final episode = Provider.of<EpisodeProvider>(context, listen: false);
     if (widget.podcast.id != null) {
-      episode.fetchEpisodes(auth.user!.token, widget.podcast.id!, loadMore: true);
+      episode.fetchEpisodes(auth.user!.token, widget.podcast.id!,
+          loadMore: true);
     }
   }
 }

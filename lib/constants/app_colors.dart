@@ -11,6 +11,7 @@ class AppColors {
   static const Color inputFillColor = Color(0xFF2D2D2D);
   static const Color cardBackground = Color(0xFF1A1A1A);
   static const Color overlayBannerDark = Color(0xFF3E3E3E);
+  static const Color whiteGray = Color(0xFFE4E4E4);
 
   
   // Text Colors
@@ -21,7 +22,8 @@ class AppColors {
   // Border Colors
   static const Color primaryBorder = Color(0xFF4CAF50);
   static const Color secondaryBorder = Color(0xFF424242);
-  
+  static const Color lightGreen = Color(0xFF4BD355);
+
   // Status Colors
   static const Color errorColor = Colors.red;
   static const Color successColor = Color(0xFF4CAF50);

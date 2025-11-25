@@ -1,14 +1,18 @@
 # Jolly Podcast App
 
-A Flutter podcast application that allows users to login, browse podcasts, and play audio content.
+A Flutter podcast application that allows users to login, browse podcasts, view episodes, and play audio content.
 
 ## Features
 
 - User authentication with phone number and password
+- Splash screen with animated logo
 - Podcast list display with thumbnails and titles
+- Podcast details with episode listings
+- Episode details with expandable descriptions
 - Audio playback with play/pause controls
 - Seek functionality with 10-second forward/backward
 - Token-based authentication with persistent storage
+- Profile screen with user information
 - Clean error handling and loading states
 
 ## Project Structure
@@ -16,20 +20,38 @@ A Flutter podcast application that allows users to login, browse podcasts, and p
 ```
 lib/
 ├── models/
-│   ├── user.dart          # User model for authentication
-│   └── podcast.dart       # Podcast model
+│   ├── user.dart              # User model for authentication
+│   ├── podcast.dart           # Podcast model
+│   ├── episode.dart           # Episode model
+│   ├── publisher.dart         # Publisher model
+│   ├── podcast_page.dart      # Pagination model
+│   ├── podcast_data.dart      # Podcast data wrapper
+│   ├── podcast_response.dart  # API response model
+│   └── page_link.dart         # Pagination links
 ├── services/
-│   ├── api_service.dart   # HTTP API calls
-│   └── storage_service.dart # Token persistence
+│   ├── api_service.dart       # HTTP API calls
+│   └── storage_service.dart   # Token persistence
 ├── providers/
 │   ├── auth_provider.dart     # Authentication state management
 │   ├── podcast_provider.dart  # Podcast list state management
+│   ├── episode_provider.dart  # Episode state management
 │   └── audio_provider.dart    # Audio playback state management
 ├── views/
-│   ├── login_screen.dart         # Login interface
-│   ├── podcast_list_screen.dart  # Podcast grid display
-│   └── podcast_player_screen.dart # Audio player interface
-└── main.dart              # App entry point
+│   ├── splash_screen.dart            # Splash screen
+│   ├── login_screen.dart             # Login interface
+│   ├── podcast_list_screen.dart      # Podcast grid display
+│   ├── podcast_details_screen.dart   # Podcast details with episodes
+│   ├── episode_details_screen.dart   # Episode details view
+│   ├── podcast_player_screen.dart    # Audio player interface
+│   └── profile_screen.dart           # User profile
+├── widgets/
+│   ├── custom_button.dart       # Reusable button widget
+│   ├── custom_input_field.dart  # Reusable input field
+│   └── header.dart              # App header widget
+├── constants/
+│   ├── app_colors.dart          # Color constants
+│   └── app_images.dart          # Image asset paths
+└── main.dart                    # App entry point
 ```
 
 ## Dependencies
@@ -38,6 +60,7 @@ lib/
 - **http**: API communication
 - **audioplayers**: Audio playback functionality
 - **shared_preferences**: Token storage
+- **intl**: Date formatting
 
 ## Setup Instructions
 

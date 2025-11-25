@@ -6,6 +6,7 @@ class Episode {
   final String? season;
   final String? number;
   final String? pictureUrl;
+  final String? coverPictureUrl;
   final String? description;
   final bool? explicit;
   final int? duration;
@@ -24,6 +25,7 @@ class Episode {
     this.season,
     this.number,
     this.pictureUrl,
+    this.coverPictureUrl,
     this.description,
     this.explicit,
     this.duration,
@@ -44,6 +46,7 @@ class Episode {
       season: json['season'],
       number: json['number'],
       pictureUrl: json['picture_url'],
+      coverPictureUrl: json['cover_picture_url'],
       description: json['description'],
       explicit: json['explicit'],
       duration: json['duration'],
