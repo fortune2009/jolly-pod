@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:http/http.dart' as http;
 import 'package:jolly_podcast/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import '../providers/audio_provider.dart';
